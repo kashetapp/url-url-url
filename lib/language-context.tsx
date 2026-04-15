@@ -55,7 +55,8 @@ const translations = {
     "footer.made": "صُنع بـ ❤️",
     
     // Errors
-    "error.invalid": "الرجاء إدخال رابط صحيح",
+    "error.empty": "الرجاء إدخال رابط",
+    "error.invalid": "الرابط غير صحيح. مثال: example.com أو https://example.com",
     "error.failed": "فشل في اختصار الرابط. حاول مرة أخرى",
     "error.service": "الخدمة غير متوفرة حالياً",
     
@@ -115,7 +116,8 @@ const translations = {
     "footer.made": "Made with ❤️",
     
     // Errors
-    "error.invalid": "Please enter a valid URL",
+    "error.empty": "Please enter a URL",
+    "error.invalid": "Invalid URL format. Example: example.com or https://example.com",
     "error.failed": "Failed to shorten URL. Try again",
     "error.service": "Service unavailable at the moment",
     
