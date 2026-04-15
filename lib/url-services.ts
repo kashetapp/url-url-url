@@ -7,19 +7,7 @@ export interface UrlService {
 }
 
 export const urlServices: UrlService[] = [
-  {
-    id: "tinyurl",
-    name: "TinyURL",
-    color: "from-emerald-500 to-teal-600",
-    icon: "🔗",
-    shorten: async (url: string) => {
-      const response = await fetch(
-        `https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`
-      )
-      if (!response.ok) throw new Error("TinyURL failed")
-      return response.text()
-    },
-  },
+  // Direct redirect services (no ads, no interstitial pages) - prioritized first
   {
     id: "isgd",
     name: "is.gd",
@@ -47,19 +35,6 @@ export const urlServices: UrlService[] = [
     },
   },
   {
-    id: "clckru",
-    name: "clck.ru",
-    color: "from-orange-500 to-red-600",
-    icon: "🔥",
-    shorten: async (url: string) => {
-      const response = await fetch(
-        `https://clck.ru/--?url=${encodeURIComponent(url)}`
-      )
-      if (!response.ok) throw new Error("clck.ru failed")
-      return response.text()
-    },
-  },
-  {
     id: "dagd",
     name: "da.gd",
     color: "from-pink-500 to-rose-600",
@@ -74,6 +49,20 @@ export const urlServices: UrlService[] = [
     },
   },
   {
+    id: "clckru",
+    name: "clck.ru",
+    color: "from-orange-500 to-red-600",
+    icon: "🔥",
+    shorten: async (url: string) => {
+      const response = await fetch(
+        `https://clck.ru/--?url=${encodeURIComponent(url)}`
+      )
+      if (!response.ok) throw new Error("clck.ru failed")
+      return response.text()
+    },
+  },
+  // Services with interstitial pages - used as fallback only
+  {
     id: "ulvis",
     name: "ulvis.net",
     color: "from-violet-500 to-purple-600",
@@ -83,6 +72,19 @@ export const urlServices: UrlService[] = [
         `https://ulvis.net/api.php?url=${encodeURIComponent(url)}`
       )
       if (!response.ok) throw new Error("ulvis.net failed")
+      return response.text()
+    },
+  },
+  {
+    id: "tinyurl",
+    name: "TinyURL",
+    color: "from-emerald-500 to-teal-600",
+    icon: "🔗",
+    shorten: async (url: string) => {
+      const response = await fetch(
+        `https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`
+      )
+      if (!response.ok) throw new Error("TinyURL failed")
       return response.text()
     },
   },

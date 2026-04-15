@@ -24,23 +24,49 @@ export function UrlShortenerForm() {
   const [result, setResult] = useState<ShortenedUrl | null>(null)
   const [history, setHistory] = useState<ShortenedUrl[]>([])
 
+  const validateUrl = (inputUrl: string): { valid: boolean; errorKey?: string } => {
+    if (!inputUrl.trim()) {
+      return { valid: false, errorKey: "error.empty" }
+    }
+
+    let urlToCheck = inputUrl.trim()
+    if (!urlToCheck.startsWith("http://") && !urlToCheck.startsWith("https://")) {
+      urlToCheck = "https://" + urlToCheck
+    }
+
+    if (!isValidUrl(urlToCheck)) {
+      return { valid: false, errorKey: "error.invalid" }
+    }
+
+    return { valid: true }
+  }
+
+  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newUrl = e.target.value
+    setUrl(newUrl)
+    
+    // Clear error when user starts typing again after an error
+    if (error && newUrl.trim()) {
+      const validation = validateUrl(newUrl)
+      if (validation.valid) {
+        setError("")
+      }
+    }
+  }
+
   const handleShorten = async () => {
     setError("")
     setResult(null)
 
-    if (!url.trim()) {
-      setError(t("error.invalid"))
+    const validation = validateUrl(url)
+    if (!validation.valid) {
+      setError(t(validation.errorKey!))
       return
     }
 
     let urlToShorten = url.trim()
     if (!urlToShorten.startsWith("http://") && !urlToShorten.startsWith("https://")) {
       urlToShorten = "https://" + urlToShorten
-    }
-
-    if (!isValidUrl(urlToShorten)) {
-      setError(t("error.invalid"))
-      return
     }
 
     setIsLoading(true)
@@ -97,7 +123,7 @@ export function UrlShortenerForm() {
             <Input
               type="url"
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={handleUrlChange}
               onKeyDown={handleKeyDown}
               placeholder={t("input.placeholder")}
               className={`h-14 rounded-xl border-2 bg-card px-5 text-base transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 ${
