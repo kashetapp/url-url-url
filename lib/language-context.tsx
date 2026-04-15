@@ -23,6 +23,8 @@ const translations = {
     "button.copy": "نسخ",
     "button.copied": "تم النسخ!",
     "button.loading": "جاري الاختصار...",
+    "button.share": "مشاركة",
+    "button.downloadQR": "تحميل QR",
     
     // Services
     "services.title": "اختر خدمة الاختصار",
@@ -81,6 +83,8 @@ const translations = {
     "button.copy": "Copy",
     "button.copied": "Copied!",
     "button.loading": "Shortening...",
+    "button.share": "Share",
+    "button.downloadQR": "Download QR",
     
     // Services
     "services.title": "Choose a Shortening Service",

@@ -2,8 +2,7 @@
 
 import { useState } from "react"
 import { useLanguage } from "@/lib/language-context"
-import { urlServices, isValidUrl, type UrlService } from "@/lib/url-services"
-import { ServiceSelector } from "@/components/service-selector"
+import { urlServices, isValidUrl } from "@/lib/url-services"
 import { ShortenedResult } from "@/components/shortened-result"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +18,7 @@ interface ShortenedUrl {
 export function UrlShortenerForm() {
   const { t, isRTL } = useLanguage()
   const [url, setUrl] = useState("")
-  const [selectedService, setSelectedService] = useState<UrlService>(urlServices[0])
+  const [currentServiceIndex, setCurrentServiceIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const [result, setResult] = useState<ShortenedUrl | null>(null)
@@ -46,22 +45,41 @@ export function UrlShortenerForm() {
 
     setIsLoading(true)
 
-    try {
-      const shortened = await selectedService.shorten(urlToShorten)
-      const newResult: ShortenedUrl = {
-        original: urlToShorten,
-        shortened: shortened.trim(),
-        service: selectedService.name,
-        timestamp: Date.now(),
+    // Try services in order until one works
+    let shortened = ""
+    let usedService = urlServices[currentServiceIndex]
+    let serviceIndex = currentServiceIndex
+
+    for (let i = 0; i < urlServices.length; i++) {
+      const idx = (currentServiceIndex + i) % urlServices.length
+      const service = urlServices[idx]
+      try {
+        shortened = await service.shorten(urlToShorten)
+        usedService = service
+        serviceIndex = (idx + 1) % urlServices.length
+        break
+      } catch {
+        continue
       }
-      setResult(newResult)
-      setHistory((prev) => [newResult, ...prev.slice(0, 9)])
-      setUrl("")
-    } catch {
-      setError(t("error.failed"))
-    } finally {
-      setIsLoading(false)
     }
+
+    if (!shortened) {
+      setError(t("error.failed"))
+      setIsLoading(false)
+      return
+    }
+
+    const newResult: ShortenedUrl = {
+      original: urlToShorten,
+      shortened: shortened.trim(),
+      service: usedService.name,
+      timestamp: Date.now(),
+    }
+    setResult(newResult)
+    setHistory((prev) => [newResult, ...prev.slice(0, 9)])
+    setCurrentServiceIndex(serviceIndex)
+    setUrl("")
+    setIsLoading(false)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -121,8 +139,7 @@ export function UrlShortenerForm() {
         )}
       </div>
 
-      {/* Service Selector */}
-      <ServiceSelector selectedService={selectedService} onSelect={setSelectedService} />
+
 
       {/* Result */}
       {result && <ShortenedResult result={result} />}
