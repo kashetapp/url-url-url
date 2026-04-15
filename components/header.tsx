@@ -11,19 +11,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-export function Header() {
+interface HeaderProps {
+  onReset?: () => void
+}
+
+export function Header({ onReset }: HeaderProps) {
   const { language, setLanguage, t, isRTL } = useLanguage()
   const { theme, toggleTheme } = useTheme()
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <div className={`flex items-center gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+        <button
+          onClick={onReset}
+          className={`flex items-center gap-3 transition-opacity hover:opacity-80 ${isRTL ? "flex-row-reverse" : ""}`}
+          aria-label="Reset app"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Link2 className="h-5 w-5" />
           </div>
           <h1 className="text-xl font-bold tracking-tight">{t("app.title")}</h1>
-        </div>
+        </button>
 
         <div className={`flex items-center gap-2 ${isRTL ? "flex-row-reverse" : ""}`}>
           {/* Language Switcher */}

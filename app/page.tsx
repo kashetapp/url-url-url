@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Header } from "@/components/header"
 import { UrlShortenerForm } from "@/components/url-shortener-form"
 import { FeaturesSection } from "@/components/features-section"
@@ -9,10 +10,15 @@ import { cn } from "@/lib/utils"
 
 export default function Home() {
   const { t, isRTL } = useLanguage()
+  const [resetKey, setResetKey] = useState(0)
+
+  const handleReset = () => {
+    setResetKey((prev) => prev + 1)
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <Header onReset={handleReset} />
       
       <main className="flex-1">
         {/* Hero Section */}
@@ -40,7 +46,7 @@ export default function Home() {
 
               {/* Main Form Card */}
               <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-2xl shadow-primary/5 backdrop-blur-sm sm:p-8 lg:p-10">
-                <UrlShortenerForm />
+                <UrlShortenerForm key={resetKey} />
               </div>
             </div>
           </div>
